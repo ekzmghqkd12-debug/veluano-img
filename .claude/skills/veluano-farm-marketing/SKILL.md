@@ -18,7 +18,7 @@ description: 벨루아노 농수산물 마케팅 작업(상세페이지·인스�
 2. `python3 tools/build.py products/<상품>.json` → 상세 860px·카드 5장·블로그 초안·검사.
 3. 숏폼: `shorts/<대본>.json` 작성(첫 2초 움직임, 장면 4초 이하, 자막 6단어 안팎) → `python3 tools/shorts.py`.
 4. 쿠팡·11번가 대표이미지: `python3 tools/cutout.py` (배경만 흰색).
-5. 블로그 삽화·배경 같은 비상품 그림만 `python3 tools/gen_image.py` (Gemini, 'AI 활용' 표시 자동). 키 없음 오류면 대표님께 환경 설정 Network secret(generativelanguage.googleapis.com, 헤더 x-goog-api-key) 안내.
+5. 블로그 삽화·배경 같은 비상품 그림만 `python3 tools/gen_image.py` (Gemini, 그림 안 표시 없음 — 대표님 결정). 키 없음 오류면 대표님께 환경 설정 Network secret(generativelanguage.googleapis.com, 헤더 x-goog-api-key) 안내.
 6. 모든 글은 `check_copy.py` 통과 + veluano-instagram 9절 'AI 티 빼기'.
 7. 결과를 대표님께 보여 드리고(SendUserFile), **게시는 대표님**. 스토어 수정은 미리보기 → 승인.
 
@@ -31,7 +31,8 @@ description: 벨루아노 농수산물 마케팅 작업(상세페이지·인스�
 - 플러그인이 켜져 있으면: Marketing(Anthropic) 플러그인의 브랜드 보이스·캠페인 기능 참고
 
 ## 3. 절대 규칙
-- **신선식품은 AI로 만든 상품 그림 금지**(네이버 쇼핑). AI 그림은 비상품 삽화에만, 'AI 활용' 표시. AI 사람(모델) 금지.
+- **신선식품은 AI로 만든 상품 그림 금지**(네이버 쇼핑). AI 그림은 비상품 삽화에만. AI 사람(모델) 금지.
+- AI 그림 워터마크 넣지 않음(대표님 결정). 스마트스토어 상세·대표에 쓸 때만 그림 아래 글자 'AI 활용 이미지'(네이버 쇼핑 2026-07-10 규정). 어떤 그림이 AI인지는 out/ai/AI그림_목록.json.
 - 상품 사진·영상은 생산자 원본(사용 허락 받은 것). 배경 제거 외에 모양·색·크기 변경 금지.
 - 벨루아노는 생산자가 아니다. "저희 농장·직접 키운" 금지. 정체성: "농부가 아니라 고르는 사람".
 - 금지: 효능(면역력·혈당·다이어트·디톡스 등), 최저가·1위, 내돈내산. 인증 표현은 인증번호 있을 때만. 산지직송·당도는 사실·측정값 있을 때만.
