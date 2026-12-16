@@ -99,7 +99,7 @@ def build(product_path, only):
 
     if "blog" in only:
         b = p["블로그"]
-        link = nt_link(b["링크"], "naver_blog", "post", p["id"])
+        link = nt_link(b["링크"], "naver_blog", "post", p.get("nt_id", p["id"]))
         md = out / "blog.md"
         md.write_text(e.get_template("blog.md.j2").render(b=b, link=link, **ctx), encoding="utf-8")
         print(f"블로그: {md}")

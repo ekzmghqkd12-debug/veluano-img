@@ -24,7 +24,7 @@
 {% set c = p.카드 %}
 <div class="card">
   <img class="bg" src="{{ img(p.대표사진) }}"><div class="shade"></div>
-  <div class="brand">벨루아노 · {{ p.품목군 }}</div>
+  <div class="brand">벨루아노 · {{ p.태그 | default(p.품목군) }}</div>
   <div class="txt"><div class="big">{{ c.훅 }}</div><div class="sub">{{ p.상품명 }}</div></div>
 </div>
 {% for t, d in c.장 %}

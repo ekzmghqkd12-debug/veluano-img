@@ -48,7 +48,7 @@
   <h1>{{ p.한줄 }}</h1>
   <p class="lead">{{ p.상품명 }}</p>
   <img class="photo" style="margin-top:30px" src="{{ img(p.대표사진) }}">
-  <p class="cap">생산자 제공 사진</p>
+  <p class="cap">{{ p.사진출처 | default("공급처 제공 사진") }}</p>
   <table style="margin-top:26px">
     {% for k, v in p.정보 %}<tr><th>{{ k }}</th><td>{{ v }}</td></tr>{% endfor %}
   </table>
@@ -69,7 +69,7 @@
   <h2>보내는 분: {{ p.생산자.이름 }}</h2>
   <p class="lead">{{ p.생산자.소개 }}</p>
   <div class="two">{% for s in p.생산자.사진 %}<img src="{{ img(s) }}">{% endfor %}</div>
-  <p class="cap">생산자 제공 사진 · 사용 허락 받음</p>
+  <p class="cap">{{ p.사진출처 | default("공급처 제공 사진") }}{% if p.사용허락 | default(false) %} · 사용 허락 받음{% endif %}</p>
 </section>
 
 <!-- 4. 구성·크기 -->
@@ -79,7 +79,7 @@
     <tr><th>옵션</th><th>크기</th><th>가격</th></tr>
     {% for a, b, c in p.옵션 %}<tr><td>{{ a }}</td><td>{{ b }}</td><td>{{ c }}</td></tr>{% endfor %}
   </table>
-  {% if p.크기사진 %}<img class="photo" style="margin-top:26px" src="{{ img(p.크기사진) }}"><p class="cap">실제 크기 비교 (생산자 제공)</p>{% endif %}
+  {% if p.크기사진 %}<img class="photo" style="margin-top:26px" src="{{ img(p.크기사진) }}"><p class="cap">실제 크기 비교 ({{ p.사진출처 | default("공급처 제공 사진") }})</p>{% endif %}
 </section>
 
 <!-- 5. 받으면 이렇게 -->
