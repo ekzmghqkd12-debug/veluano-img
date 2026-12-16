@@ -15,7 +15,7 @@ bash marketing/setup.sh
    ```bash
    cd marketing
    python3 tools/build.py products/<상품>.json          # 상세(860px) + 카드 5장 + 블로그 초안 + 검사
-   python3 tools/shorts.py shorts/<대본>.json           # 세로 영상 1080x1920 (소리 없음)
+   python3 tools/shorts.py shorts/<대본>.json           # 세로 영상 1080x1920 (배경음악 기본, 목소리는 키 있을 때)
    python3 tools/cutout.py photos/<상품>/대표.jpg        # 흰 배경 정사각형 (쿠팡·11번가 대표이미지)
    python3 tools/gen_image.py "겨울 창가 나무 쟁반, 사진풍" --ratio 4:5 --name 블로그배경   # 비상품 그림만
    python3 tools/check_copy.py 문구.txt                  # 아무 글이나 금지 표현 검사
@@ -27,7 +27,9 @@ bash marketing/setup.sh
 | 파일 | 하는 일 |
 |---|---|
 | `tools/build.py` | 상품 JSON → 상세 PNG(한 장 + 1500px씩 나눔), 카드 PNG, 블로그 md, NT 추적 링크, 검사 |
-| `tools/shorts.py` | 사진·영상 + 자막 → 세로 영상. 안전 구역(위 230·아래 480·오른쪽 230px) 지킴 |
+| `tools/shorts.py` | 사진·영상 + 자막 + 배경음악(+목소리) → 세로 영상. 가로 사진은 흐린 배경 위에 통째로. 안전 구역(위 230·아래 480·오른쪽 230px) 지킴 |
+| `tools/music.py` | 숏폼 배경음악을 코드로 직접 만듦(따뜻·경쾌·차분). 우리가 만든 소리라 저작권 걱정 없음 |
+| `tools/tts.py` | Gemini 음성으로 한국어 해설 wav (키 필요). 숏폼 대본의 장면별 "voice"로 자동 사용 |
 | `tools/cutout.py` | 배경만 지우기(모양·색 그대로). 기본 가벼운 모델, `--best` 정밀 |
 | `tools/gen_image.py` | Gemini로 비상품 그림(블로그 삽화·배경) 생성. 그림 안 표시 없음(`--label`로 선택). 만든 그림은 `out/ai/AI그림_목록.json`에 기록. 사람 그림 차단. 키: 환경 Network secret(헤더 `x-goog-api-key`) 또는 환경 변수 `GEMINI_API_KEY` |
 | `tools/check_copy.py` | 효능·최상급·생산자 사칭·인증·산지직송·당도 표현 검사. 막힘이면 종료코드 1 |

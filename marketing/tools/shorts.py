@@ -8,8 +8,10 @@
       {"src": "photos/예시/산지1.jpg", "text": "귤, 상자째 사도 될까?", "sec": 2, "fit": "blur|cover(선택)"},
       {"src": "photos/생산자영상.mp4", "start": 3, "text": "수확 다음 날 보냅니다", "sec": 3}
   ]}
+소리: "music": "따뜻|경쾌|차분|파일경로|없음" (기본 따뜻, 우리가 만든 음악) ·
+      장면마다 "voice": "읽을 문장" (Gemini 음성, 키 있을 때) · "voice_name": "Kore"
 규칙(veluano-instagram 3절): 첫 2초에 움직임, 한 장면 4초 이하, 자막 한 줄 6단어 안팎,
-화면 위 230px·아래 480px·오른쪽 230px은 글자 없음. 소리는 넣지 않는다 → 올릴 때 앱의 음악 라이브러리 사용(저작권).
+화면 위 230px·아래 480px·오른쪽 230px은 글자 없음. 남의 음악은 넣지 않는다(저작권) → 유행 음악은 올릴 때 앱 라이브러리로.
 결과: out/shorts/<id>.mp4
 """
 import json
@@ -91,6 +93,57 @@ def scene_clip(sc, i, tmp):
     return out
 
 
+def add_audio(spec, video, out, tmp, total):
+    """배경음악(직접 만든 것) + 장면별 목소리를 영상에 입힌다."""
+    sys.path.insert(0, str(ROOT / "tools"))
+    import wave as _w
+    music = spec.get("music", "따뜻")
+    inputs, filters, labels = ["-i", str(video)], [], []
+    voices = []
+    t = 0.0
+    for i, sc in enumerate(spec["scenes"]):
+        sec = float(sc.get("sec", 2.5))
+        if sc.get("voice"):
+            try:
+                import tts
+                vf = tmp / f"v{i}.wav"
+                tts.speak(sc["voice"], vf, sc.get("voice_name", spec.get("voice_name", "Kore")))
+                with _w.open(str(vf)) as w:
+                    vlen = w.getnframes() / w.getframerate()
+                if vlen > sec + 0.3:
+                    print(f"주의: 목소리({vlen:.1f}초)가 장면({sec}초)보다 깁니다 → 장면을 늘리세요: {sc['voice']}")
+                voices.append((vf, t + 0.15))
+            except Exception as e:
+                print(f"목소리 건너뜀: {str(e)[:120]}")
+        t += sec
+    if music and music != "없음":
+        mf = Path(music) if Path(music).suffix else None
+        if not mf:
+            import music as M
+            import numpy as np
+            data = M.make(music, total + 0.5)
+            mf = tmp / "music.wav"
+            with _w.open(str(mf), "wb") as w:
+                w.setnchannels(2); w.setsampwidth(2); w.setframerate(M.SR); w.writeframes(data.tobytes())
+        inputs += ["-i", str(mf)]
+        vol = 0.22 if voices else 0.75
+        filters.append(f"[1:a]volume={vol},atrim=0:{total},afade=t=out:st={max(0,total-1.2)}:d=1.2[m]")
+        labels.append("[m]")
+    base = len(inputs) // 2
+    for k, (vf, at) in enumerate(voices):
+        inputs += ["-i", str(vf)]
+        ms = int(at * 1000)
+        filters.append(f"[{base + k}:a]aresample=44100,adelay={ms}|{ms},volume=1.6[v{k}]")
+        labels.append(f"[v{k}]")
+    if not labels:
+        Path(video).replace(out)
+        return False
+    filters.append("".join(labels) + f"amix=inputs={len(labels)}:normalize=0:duration=longest,atrim=0:{total}[a]")
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", *inputs, "-filter_complex", ";".join(filters),
+                    "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "160k", "-shortest", str(out)], check=True)
+    return bool(voices)
+
+
 def main(script):
     spec = json.loads(Path(script).read_text(encoding="utf-8"))
     for sc in spec["scenes"]:
@@ -104,11 +157,14 @@ def main(script):
         lst = tmp / "list.txt"
         lst.write_text("".join(f"file '{c}'\n" for c in clips))
         out = outdir / f"{spec['id']}.mp4"
+        silent = tmp / "silent.mp4"
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", str(lst),
-                        "-c", "copy", str(out)], check=True)
-    total = sum(float(s.get("sec", 2.5)) for s in spec["scenes"])
-    print(f"영상: {out} ({total:.1f}초, 소리 없음 → 앱에서 음악 넣기)")
-    texts = "\n".join(s.get("text", "") for s in spec["scenes"])
+                        "-c", "copy", str(silent)], check=True)
+        total = sum(float(s.get("sec", 2.5)) for s in spec["scenes"])
+        has_voice = add_audio(spec, silent, out, tmp, total)
+    sound = ("배경음악 '" + str(spec.get("music", "따뜻")) + "'" if spec.get("music", "따뜻") != "없음" else "음악 없음") + (" + 목소리" if has_voice else "")
+    print(f"영상: {out} ({total:.1f}초, 소리: {sound})")
+    texts = "\n".join(s.get("text", "") + "\n" + s.get("voice", "") for s in spec["scenes"])
     subprocess.run([sys.executable, str(ROOT / "tools" / "check_copy.py"), "-"], input=texts, text=True)
 
 
