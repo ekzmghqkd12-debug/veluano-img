@@ -4,7 +4,9 @@
 쓰는 법 (marketing 폴더 기준):
   python3 tools/build.py products/예시_감귤.json                 # 전부
   python3 tools/build.py products/예시_감귤.json --only detail   # detail / cards / blog 중 골라서
-  python3 tools/build.py link <스토어상품주소> --source instagram --medium reels --detail 감귤_0105
+  python3 tools/build.py link <마케팅링크 또는 상품주소> --source instagram --medium reels --detail reels_261221_gotgam
+  추적 이름 규칙: 영문 소문자·숫자·밑줄만. nt_detail = 위치_YYMMDD_상품코드
+  스마트스토어센터 > 혜택/마케팅 > 마케팅 링크 관리에서 만든 '마케팅링크' 뒤에 NT를 붙여야 추적 + 수수료 할인(0.91%)을 둘 다 받는다(확인 필요).
 결과: out/<id>/ 아래 detail.png(860px 한 장) + detail_01.png…(나눠 올리기용) · card_1.png… · blog.md · 검사 결과
 """
 import argparse
@@ -32,6 +34,10 @@ def nt_link(url, source, medium, detail=None, keyword=None):
     """스마트스토어 유입 추적 링크(NT 파라미터). source·medium 필수."""
     parts = urlsplit(url)
     q = dict(parse_qsl(parts.query))
+    import re as _re
+    for v in (source, medium, detail, keyword):
+        if v and not _re.fullmatch(r"[a-z0-9_]+", v):
+            print(f"주의: 추적 이름 '{v}'에 영문 소문자·숫자·밑줄 말고 다른 글자가 있습니다", file=sys.stderr)
     q.update({"nt_source": source, "nt_medium": medium})
     if detail:
         q["nt_detail"] = detail
@@ -99,7 +105,8 @@ def build(product_path, only):
 
     if "blog" in only:
         b = p["블로그"]
-        link = nt_link(b["링크"], "naver_blog", "post", p.get("nt_id", p["id"]))
+        base = p.get("마케팅링크") or b["링크"]   # 스마트스토어센터 '마케팅 링크'가 있으면 그걸 기본으로(수수료 0.91%)
+        link = nt_link(base, "naver_blog", "post", p.get("nt_id", p["id"]))
         md = out / "blog.md"
         md.write_text(e.get_template("blog.md.j2").render(b=b, link=link, **ctx), encoding="utf-8")
         print(f"블로그: {md}")

@@ -10,6 +10,8 @@
   ]}
 소리: "music": "따뜻|경쾌|차분|파일경로|없음" (기본 따뜻, 우리가 만든 음악) ·
       장면마다 "voice": "읽을 문장" (Gemini 음성, 키 있을 때) · "voice_name": "Kore"
+훅 시험: "hooks": ["첫 자막A","첫 자막B","첫 자막C"] → 첫 장면 자막만 바꾼 영상을 각각 만든다(<id>_hookA.mp4 …)
+반복 재생: "loop": true(기본) → 끝에 첫 장면을 0.6초 붙여 자연스럽게 처음으로 이어짐
 규칙(veluano-instagram 3절): 첫 2초에 움직임, 한 장면 4초 이하, 자막 한 줄 6단어 안팎,
 화면 위 230px·아래 480px·오른쪽 230px은 글자 없음. 남의 음악은 넣지 않는다(저작권) → 유행 음악은 올릴 때 앱 라이브러리로.
 결과: out/shorts/<id>.mp4
@@ -146,11 +148,28 @@ def add_audio(spec, video, out, tmp, total):
 
 def main(script):
     spec = json.loads(Path(script).read_text(encoding="utf-8"))
+    hooks = spec.pop("hooks", None)
+    if hooks:
+        for k, h in enumerate(hooks):
+            v = json.loads(json.dumps(spec))
+            v["id"] = f"{spec['id']}_hook{chr(65 + k)}"
+            v["scenes"][0]["text"] = h
+            if v["scenes"][0].get("voice"):
+                v["scenes"][0]["voice"] = h
+            render(v)
+        return
+    render(spec)
+
+
+def render(spec):
     for sc in spec["scenes"]:
         if float(sc.get("sec", 2.5)) > 4:
             print(f"주의: '{sc.get('text','')}' 장면이 4초를 넘습니다")
     outdir = ROOT / "out" / "shorts"
     outdir.mkdir(parents=True, exist_ok=True)
+    if spec.get("loop", True) and spec["scenes"]:
+        first = dict(spec["scenes"][0]); first.update(text="", voice="", sec=0.6)
+        spec = dict(spec); spec["scenes"] = spec["scenes"] + [first]
     with tempfile.TemporaryDirectory() as t:
         tmp = Path(t)
         clips = [scene_clip(sc, i, tmp) for i, sc in enumerate(spec["scenes"])]
@@ -164,6 +183,8 @@ def main(script):
         has_voice = add_audio(spec, silent, out, tmp, total)
     sound = ("배경음악 '" + str(spec.get("music", "따뜻")) + "'" if spec.get("music", "따뜻") != "없음" else "음악 없음") + (" + 목소리" if has_voice else "")
     print(f"영상: {out} ({total:.1f}초, 소리: {sound})")
+    if has_voice:
+        print("알림: AI 목소리가 들어갔습니다 → 인스타에 올릴 때 'AI 정보(AI 라벨)'를 켜 주세요(메타 2026-12 정책).")
     texts = "\n".join(s.get("text", "") + "\n" + s.get("voice", "") for s in spec["scenes"])
     subprocess.run([sys.executable, str(ROOT / "tools" / "check_copy.py"), "-"], input=texts, text=True)
 
