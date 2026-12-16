@@ -10,7 +10,7 @@
   ]}
 소리: "music": "따뜻|경쾌|차분|파일경로|없음" (기본 따뜻, 우리가 만든 음악) ·
       장면마다 "voice": "읽을 문장" (Gemini 음성, 키 있을 때) · "voice_name": "Kore"
-훅 시험: "hooks": ["첫 자막A","첫 자막B","첫 자막C"] → 첫 장면 자막만 바꾼 영상을 각각 만든다(<id>_hookA.mp4 …)
+훅 시험: "hooks": ["첫 자막A", {"text":"첫 자막B","src":"다른 첫 사진.jpg"}, …] → 첫 장면(자막·사진)만 바꾼 영상을 각각 만든다(<id>_hookA.mp4 …)
 반복 재생: "loop": true(기본) → 끝에 첫 장면을 0.6초 붙여 자연스럽게 처음으로 이어짐
 규칙(veluano-instagram 3절): 첫 2초에 움직임, 한 장면 4초 이하, 자막 한 줄 6단어 안팎,
 화면 위 230px·아래 480px·오른쪽 230px은 글자 없음. 남의 음악은 넣지 않는다(저작권) → 유행 음악은 올릴 때 앱 라이브러리로.
@@ -153,9 +153,12 @@ def main(script):
         for k, h in enumerate(hooks):
             v = json.loads(json.dumps(spec))
             v["id"] = f"{spec['id']}_hook{chr(65 + k)}"
-            v["scenes"][0]["text"] = h
+            h = h if isinstance(h, dict) else {"text": h}      # {"text":..., "src":...} 이면 첫 장면 사진도 바꿈
+            v["scenes"][0]["text"] = h["text"]
+            if h.get("src"):
+                v["scenes"][0]["src"] = h["src"]
             if v["scenes"][0].get("voice"):
-                v["scenes"][0]["voice"] = h
+                v["scenes"][0]["voice"] = h.get("voice", h["text"])
             render(v)
         return
     render(spec)
