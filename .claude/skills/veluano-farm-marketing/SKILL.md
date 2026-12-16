@@ -18,8 +18,9 @@ description: 벨루아노 농수산물 마케팅 작업(상세페이지·인스�
 2. `python3 tools/build.py products/<상품>.json` → 상세 860px·카드 5장·블로그 초안·검사.
 3. 숏폼: `shorts/<대본>.json` 작성(첫 2초 움직임, 장면 4초 이하, 자막 6단어 안팎) → `python3 tools/shorts.py`.
 4. 쿠팡·11번가 대표이미지: `python3 tools/cutout.py` (배경만 흰색).
-5. 모든 글은 `check_copy.py` 통과 + veluano-instagram 9절 'AI 티 빼기'.
-6. 결과를 대표님께 보여 드리고(SendUserFile), **게시는 대표님**. 스토어 수정은 미리보기 → 승인.
+5. 블로그 삽화·배경 같은 비상품 그림만 `python3 tools/gen_image.py` (Gemini, 'AI 활용' 표시 자동). 키 없음 오류면 대표님께 환경 설정 Network secret(generativelanguage.googleapis.com, 헤더 x-goog-api-key) 안내.
+6. 모든 글은 `check_copy.py` 통과 + veluano-instagram 9절 'AI 티 빼기'.
+7. 결과를 대표님께 보여 드리고(SendUserFile), **게시는 대표님**. 스토어 수정은 미리보기 → 승인.
 
 ## 2. 같이 쓰는 스킬
 - 상세 첫 화면 점검: veluano-detail-firstscreen (F1~F10, 860px, 글꼴 2개 이하)

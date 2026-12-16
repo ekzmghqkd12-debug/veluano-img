@@ -17,6 +17,7 @@ bash marketing/setup.sh
    python3 tools/build.py products/<상품>.json          # 상세(860px) + 카드 5장 + 블로그 초안 + 검사
    python3 tools/shorts.py shorts/<대본>.json           # 세로 영상 1080x1920 (소리 없음)
    python3 tools/cutout.py photos/<상품>/대표.jpg        # 흰 배경 정사각형 (쿠팡·11번가 대표이미지)
+   python3 tools/gen_image.py "겨울 창가 나무 쟁반, 사진풍" --ratio 4:5 --name 블로그배경   # 비상품 그림만
    python3 tools/check_copy.py 문구.txt                  # 아무 글이나 금지 표현 검사
    python3 tools/build.py link <스토어상품주소> --source instagram --medium reels --detail <상품>_<날짜>
    ```
@@ -28,6 +29,7 @@ bash marketing/setup.sh
 | `tools/build.py` | 상품 JSON → 상세 PNG(한 장 + 1500px씩 나눔), 카드 PNG, 블로그 md, NT 추적 링크, 검사 |
 | `tools/shorts.py` | 사진·영상 + 자막 → 세로 영상. 안전 구역(위 230·아래 480·오른쪽 230px) 지킴 |
 | `tools/cutout.py` | 배경만 지우기(모양·색 그대로). 기본 가벼운 모델, `--best` 정밀 |
+| `tools/gen_image.py` | Gemini로 비상품 그림(블로그 삽화·배경) 생성 + 'AI 활용' 표시 자동. 사람 그림 차단. 키: 환경 Network secret(헤더 `x-goog-api-key`) 또는 환경 변수 `GEMINI_API_KEY` |
 | `tools/check_copy.py` | 효능·최상급·생산자 사칭·인증·산지직송·당도 표현 검사. 막힘이면 종료코드 1 |
 | `tools/banned_words.json` | 검사 목록 (고치면 바로 반영) |
 | `templates/*.j2` | 상세·카드·블로그 틀. 글꼴 Pretendard 1종(OFL) |
