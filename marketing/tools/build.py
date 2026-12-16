@@ -90,7 +90,7 @@ def build(product_path, only):
         report.append(check([html], detail=True))
 
     if "cards" in only:
-        photos = p["생산자"]["사진"] + ([p["크기사진"]] if p.get("크기사진") else [])
+        photos = p.get("카드사진") or (p["생산자"]["사진"] + ([p["크기사진"]] if p.get("크기사진") else []))
         html = out / "cards.html"
         html.write_text(e.get_template("card.html.j2").render(photos=photos, **ctx), encoding="utf-8")
         files = render_png("cards", html, out / "card", ".card")

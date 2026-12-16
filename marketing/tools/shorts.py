@@ -5,7 +5,7 @@
   python3 tools/shorts.py shorts/예시_감귤_쇼츠.json
 대본 JSON:
   {"id": "감귤_0105", "scenes": [
-      {"src": "photos/예시/산지1.jpg", "text": "귤, 상자째 사도 될까?", "sec": 2},
+      {"src": "photos/예시/산지1.jpg", "text": "귤, 상자째 사도 될까?", "sec": 2, "fit": "blur|cover(선택)"},
       {"src": "photos/생산자영상.mp4", "start": 3, "text": "수확 다음 날 보냅니다", "sec": 3}
   ]}
 규칙(veluano-instagram 3절): 첫 2초에 움직임, 한 장면 4초 이하, 자막 한 줄 6단어 안팎,
@@ -18,7 +18,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 ROOT = Path(__file__).resolve().parent.parent
 FONT = ROOT / "fonts" / "Pretendard-ExtraBold.otf"
@@ -48,8 +48,28 @@ def caption_png(text, path):
     im.save(path)
 
 
+def fit_frame(src, path):
+    """가로 사진도 잘리지 않게: 흐린 배경 위에 사진 전체를 놓는다(자막 자리 위쪽)."""
+    im = Image.open(src).convert("RGB")
+    bg = im.copy()
+    s = max(W / bg.width, H / bg.height)
+    bg = bg.resize((int(bg.width * s) + 1, int(bg.height * s) + 1)).crop((0, 0, W, H)).filter(ImageFilter.GaussianBlur(40))
+    bg = Image.blend(bg, Image.new("RGB", (W, H), (0, 0, 0)), 0.35)
+    fg = im.copy()
+    fs = min(W / fg.width, (H - SAFE_TOP - SAFE_BOTTOM) / fg.height)
+    fg = fg.resize((int(fg.width * fs), int(fg.height * fs)), Image.LANCZOS)
+    y = SAFE_TOP + (H - SAFE_TOP - SAFE_BOTTOM - fg.height) // 2 - 60
+    bg.paste(fg, ((W - fg.width) // 2, max(SAFE_TOP // 2, y)))
+    bg.save(path, quality=93)
+    return path
+
+
 def scene_clip(sc, i, tmp):
     src = ROOT / sc["src"]
+    if src.suffix.lower() not in (".mp4", ".mov", ".m4v") and sc.get("fit", "auto") != "cover":
+        im = Image.open(src)
+        if sc.get("fit") == "blur" or im.width / im.height > 0.75:   # 세로형이 아니면 잘리지 않게
+            src = fit_frame(src, tmp / f"fit{i}.jpg")
     sec = float(sc.get("sec", 2.5))
     cap = tmp / f"cap{i}.png"
     caption_png(sc.get("text", ""), cap)
